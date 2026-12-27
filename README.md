@@ -1,2 +1,46 @@
-# dsh-enter-line-break
-一个DeepSeek Harness插件，Enter键被用于换行丨A DeepSeek Harness plugin where the Enter key is used for line breaks
+# Enter 换行（@local/enter-newline）
+
+让 DeepSeek Harness 主输入框里的 **Enter 插入换行，而不是发送消息**。
+
+## 行为
+
+- `Enter`：在输入框中换行；空输入框、有草稿、排队消息等状态均不发送。
+- `Shift+Enter`：仍然换行。
+- `Ctrl+Enter` / `Command+Enter`：仍然使用 DSH 的加速发送方式。
+- 点击发送按钮：仍然发送。
+- 中文或其他输入法组合期间的 `Enter`：交给输入法选词。
+- 输入法组合结束后的约 10ms 保护窗口内，迟到的关闭 `Enter` 仍交给输入法处理。
+- `@`、`/` 等补全菜单有高亮候选时：`Enter` 仍然选择候选。
+
+插件不会改写会话日志、草稿存储或内置应用文件。核心行为只监听主输入框（`data-composer-input`）的无修饰 `Enter`，并把该手势重放为编辑器原本支持的 `Shift+Enter` 换行；插件卸载或禁用后监听器即被移除。
+
+## 兼容性与限制
+
+- 目标运行版本：DSH `0.4.0-rc.1`，声明范围 `^0.4.0-rc.1`。
+- 只作用于 DSH 的会话输入框；其他文本框、搜索框和终端不受影响。
+- DSH 把 Enter 发送列为只读的固定快捷键，没有公开的插件覆盖 API。插件通过一个带能力检测的兼容适配，只改写快捷键参考的展示快照：把“发送消息”改为无按键，并把“换行”显示为 `Enter`。它不替换内置命令对象，因此上游插件仍可正常卸载、重载和重新注册这些命令。在后续不兼容版本中该展示适配会自动跳过，但核心 Enter 换行仍可工作。
+- 设置里内置的“繁忙时的发送行为”文案仍由 DSH 提供。启用本插件后，普通 Enter 不会进入该发送路径；该设置影响发送按钮，`Ctrl/⌘+Enter` 仍使用互补发送方式。
+
+## 安装与管理
+
+本插件未上架npm，请手动安装或让Agent帮你装。
+
+这是一个本地 bundle。在 DSH 的 **插件** 页面使用 **添加插件** 选择本目录，或让 Agent 通过插件管理工具安装本目录并启用；安装后生效范围是该 DSH profile 下的所有会话，重启后保留。卸载或禁用 bundle 可恢复 DSH 默认的 Enter 发送行为。
+
+## 本地校验
+
+使用 Node.js 20 或更新版本运行：
+
+```sh
+node --test tests/client.test.mjs
+```
+
+测试覆盖按键判定、输入法和补全菜单放行、组合结束宽限期、禁用/只读输入框、监听器卸载，以及快捷键参考的适配、延迟注册、上游卸载后重新注册、热重载重叠与恢复。测试使用轻量事件/节点替身，不等同于真实浏览器端到端验收。
+
+## 文件
+
+- `client.js`：浏览器端 Enter 接管与快捷键参考适配。
+- `index.js`：Host 侧的空白激活入口。
+- `cordis.patch.yml`：bundle 插入的插件行。
+- `locale/zh.json`、`locale/en.json`：插件管理页显示信息。
+- `icon.svg`：原创回车换行图标。

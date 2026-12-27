@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Enter for newlines",
+    "description": "Makes Enter insert a newline in the DSH composer instead of sending. Use the Send button or Ctrl/Cmd+Enter to send; Shift+Enter, IME candidate selection, and Enter in suggestion menus keep working."
+  }
+}

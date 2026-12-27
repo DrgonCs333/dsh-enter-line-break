@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Enter 换行",
+    "description": "让 DSH 主输入框中的 Enter 只插入换行，不再发送消息。仍可点击发送按钮或按 Ctrl/⌘+Enter 发送；Shift+Enter、中文输入法选词和补全菜单的 Enter 选择保持不变。"
+  }
+}
